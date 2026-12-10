@@ -1,154 +1,149 @@
 import React, { useState, useEffect } from "react";
-import { ArrowRight, Code2, Database, Server, Sparkles, FileDown, Eye } from "lucide-react";
+import { Menu, X, Terminal, FileDown, Send } from "lucide-react";
 import { DEVELOPER_INFO } from "../data/portfolioData";
 import { handleResumeDownload } from "../utils/downloadResume";
 
-export default function Hero({ onPreviewResume }) {
-    const [roleIndex, setRoleIndex] = useState(0);
-    const [displayText, setDisplayText] = useState("");
-    const [isDeleting, setIsDeleting] = useState(false);
+export default function Navbar() {
+    const [isOpen, setIsOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+    const [activeSection, setActiveSection] = useState("");
+
+    const navLinks = [
+        { name: "About", href: "#about" },
+        { name: "Skills", href: "#skills" },
+        { name: "Projects", href: "#projects" },
+        { name: "Experience", href: "#experience" },
+        { name: "Contact", href: "#contact" }
+    ];
 
     useEffect(() => {
-        const currentRole = DEVELOPER_INFO.rolesTyping[roleIndex];
-        const speed = isDeleting ? 45 : 85;
+        const handleScroll = () => {
+            setScrolled(window.scrollY > 20);
 
-        const timer = setTimeout(() => {
-            if (!isDeleting && displayText.length < currentRole.length) {
-                setDisplayText(currentRole.slice(0, displayText.length + 1));
-            } else if (isDeleting && displayText.length > 0) {
-                setDisplayText(currentRole.slice(0, displayText.length - 1));
-            } else if (!isDeleting && displayText.length === currentRole.length) {
-                setTimeout(() => setIsDeleting(true), 1500);
-            } else if (isDeleting && displayText.length === 0) {
-                setIsDeleting(false);
-                setRoleIndex((prev) => (prev + 1) % DEVELOPER_INFO.rolesTyping.length);
+            const sections = ["about", "skills", "projects", "experience", "contact"];
+            for (const id of sections) {
+                const el = document.getElementById(id);
+                if (el) {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top <= 140 && rect.bottom >= 140) {
+                        setActiveSection(`#${id}`);
+                        break;
+                    }
+                }
             }
-        }, speed);
+        };
 
-        return () => clearTimeout(timer);
-    }, [displayText, isDeleting, roleIndex]);
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
 
     return (
-        <section className="relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden bg-grid-pattern">
-            {/* Ambient Glowing Blobs */}
-            <div className="absolute top-20 -left-24 w-80 h-80 bg-emerald-500/20 rounded-full blur-[120px] animate-blob pointer-events-none" />
-            <div className="absolute bottom-10 -right-24 w-96 h-96 bg-cyan-500/15 rounded-full blur-[130px] animate-blob animation-delay-2000 pointer-events-none" />
-
-            <div className="max-w-6xl mx-auto px-5 w-full grid lg:grid-cols-12 gap-12 items-center relative z-10">
-                {/* Left Column */}
-                <div className="lg:col-span-7 space-y-6">
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-mono">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>Diploma in IT • Full Stack Web Developer</span>
+        <header
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${scrolled
+                    ? "bg-[#07090E]/95 backdrop-blur-xl border-white/10 py-3 shadow-xl shadow-black/40"
+                    : "bg-[#07090E]/85 backdrop-blur-md border-white/8 py-4"
+                }`}
+        >
+            <div className="max-w-6xl mx-auto px-5 flex items-center justify-between gap-4">
+                {/* Brand Logo */}
+                <a href="#" className="flex items-center gap-2.5 group shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center group-hover:bg-emerald-500 transition-colors">
+                        <Terminal className="w-4 h-4 text-emerald-400 group-hover:text-slate-950 transition-colors" />
                     </div>
-
-                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12]">
-                        Hi, I&apos;m{" "}
-                        <span className="bg-linear-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                    <div className="leading-tight">
+                        <span className="font-bold text-white tracking-tight text-base block">
                             {DEVELOPER_INFO.name}
+                            <span className="text-emerald-400">.dev</span>
                         </span>
-                    </h1>
-
-                    <div className="h-9 flex items-center">
-                        <span className="text-xl sm:text-2xl font-mono font-semibold text-slate-200">
-                            &gt; {displayText}
-                            <span className="inline-block w-2.5 h-6 ml-1 bg-emerald-400 animate-pulse align-middle" />
+                        <span className="text-[10px] font-mono text-slate-400 hidden sm:block">
+                            PHP • Laravel • MySQL
                         </span>
                     </div>
+                </a>
 
-                    <p className="text-slate-400 text-base sm:text-lg leading-relaxed max-w-2xl">
-                        {DEVELOPER_INFO.bio}
-                    </p>
+                {/* Desktop Nav Links */}
+                <nav className="hidden md:flex items-center gap-1 bg-white/[0.03] border border-white/10 rounded-full px-2 py-1">
+                    {navLinks.map((link) => {
+                        const isActive = activeSection === link.href;
+                        return (
+                            <a
+                                key={link.name}
+                                href={link.href}
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${isActive
+                                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                                        : "text-slate-300 hover:text-white hover:bg-white/5"
+                                    }`}
+                            >
+                                {link.name}
+                            </a>
+                        );
+                    })}
+                </nav>
 
-                    {/* CTA Buttons */}
-                    <div className="flex flex-wrap items-center gap-3 pt-2">
-                        <a
-                            href="#projects"
-                            className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-emerald-500/25 hover:scale-[1.02]"
-                        >
-                            View Projects
-                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                        </a>
-                        <button
-                            type="button"
-                            onClick={onPreviewResume}
-                            className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-sm transition-all cursor-pointer"
-                        >
-                            <Eye className="w-4 h-4 text-cyan-400" /> Preview CV
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleResumeDownload}
-                            className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-semibold text-sm transition-all cursor-pointer"
-                        >
-                            <FileDown className="w-4 h-4" /> Download PDF
-                        </button>
-                    </div>
-
-                    {/* Quick Stack Pills */}
-                    <div className="pt-4 flex flex-wrap items-center gap-3 text-xs font-mono text-slate-400">
-                        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-white/5">
-                            <Server className="w-3.5 h-3.5 text-emerald-400" /> PHP &amp; Laravel MVC
-                        </span>
-                        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-white/5">
-                            <Database className="w-3.5 h-3.5 text-cyan-400" /> MySQL Database
-                        </span>
-                        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-white/5">
-                            <Code2 className="w-3.5 h-3.5 text-indigo-400" /> HTML5 • CSS3 • JS • Bootstrap
-                        </span>
-                    </div>
+                {/* Desktop Action Buttons */}
+                <div className="hidden md:flex items-center gap-2.5 shrink-0">
+                    <button
+                        type="button"
+                        onClick={handleResumeDownload}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 transition-all cursor-pointer"
+                    >
+                        <FileDown className="w-3.5 h-3.5 text-emerald-400" />
+                        Resume
+                    </button>
+                    <a
+                        href="#contact"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all shadow-lg shadow-emerald-500/20"
+                    >
+                        <Send className="w-3.5 h-3.5" />
+                        Hire Me
+                    </a>
                 </div>
 
-                {/* Right Column: Interactive Laravel Code Window */}
-                <div className="lg:col-span-5">
-                    <div className="glass-card rounded-2xl overflow-hidden shadow-2xl">
-                        <div className="px-4 py-3 bg-slate-950/90 border-b border-white/10 flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <span className="w-3 h-3 rounded-full bg-rose-500/80" />
-                                <span className="w-3 h-3 rounded-full bg-amber-500/80" />
-                                <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                            </div>
-                            <span className="text-xs font-mono text-slate-400">
-                                DeveloperProfile.php
-                            </span>
-                        </div>
-
-                        <div className="p-5 font-mono text-xs sm:text-[13px] leading-relaxed overflow-x-auto bg-[#090D16]/90">
-                            <pre className="text-slate-300">
-                                <code>
-                                    <span className="text-rose-400">&lt;?php</span>
-                                    {"\n\n"}
-                                    <span className="text-purple-400">return</span> [
-                                    {"\n    "}
-                                    <span className="text-emerald-300">&apos;name&apos;</span> =&gt;{" "}
-                                    <span className="text-amber-200">&apos;Mo Imran&apos;</span>,
-                                    {"\n    "}
-                                    <span className="text-emerald-300">&apos;qualification&apos;</span> =&gt;{" "}
-                                    <span className="text-amber-200">&apos;Diploma in IT (2026)&apos;</span>,
-                                    {"\n    "}
-                                    <span className="text-emerald-300">&apos;experience&apos;</span> =&gt;{" "}
-                                    <span className="text-amber-200">&apos;DigiCoders (6 Months)&apos;</span>,
-                                    {"\n    "}
-                                    <span className="text-emerald-300">&apos;backend&apos;</span> =&gt; [
-                                    <span className="text-amber-200">&apos;PHP&apos;</span>,{" "}
-                                    <span className="text-amber-200">&apos;Laravel&apos;</span>,{" "}
-                                    <span className="text-amber-200">&apos;MySQL&apos;</span>],
-                                    {"\n    "}
-                                    <span className="text-emerald-300">&apos;frontend&apos;</span> =&gt; [
-                                    <span className="text-amber-200">&apos;HTML5&apos;</span>,{" "}
-                                    <span className="text-amber-200">&apos;CSS3&apos;</span>,{" "}
-                                    <span className="text-amber-200">&apos;JS&apos;</span>,{" "}
-                                    <span className="text-amber-200">&apos;Bootstrap&apos;</span>],
-                                    {"\n    "}
-                                    <span className="text-emerald-300">&apos;location&apos;</span> =&gt;{" "}
-                                    <span className="text-amber-200">&apos;Prayagraj, UP&apos;</span>,
-                                    {"\n];"}
-                                </code>
-                            </pre>
-                        </div>
-                    </div>
-                </div>
+                {/* Mobile Menu Toggle */}
+                <button
+                    type="button"
+                    onClick={() => setIsOpen(!isOpen)}
+                    aria-label="Toggle Menu"
+                    className="md:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:text-white cursor-pointer"
+                >
+                    {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                </button>
             </div>
-        </section>
+
+            {/* Mobile Dropdown Menu */}
+            {isOpen && (
+                <div className="md:hidden bg-[#090D16] border-t border-white/10 px-5 py-4 space-y-2 shadow-2xl">
+                    {navLinks.map((link) => (
+                        <a
+                            key={link.name}
+                            href={link.href}
+                            onClick={() => setIsOpen(false)}
+                            className="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5 hover:text-emerald-400 transition-colors"
+                        >
+                            {link.name}
+                        </a>
+                    ))}
+                    <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2.5">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setIsOpen(false);
+                                handleResumeDownload();
+                            }}
+                            className="py-2.5 px-3 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                            <FileDown className="w-3.5 h-3.5 text-emerald-400" /> Resume
+                        </button>
+                        <a
+                            href="#contact"
+                            onClick={() => setIsOpen(false)}
+                            className="py-2.5 px-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5"
+                        >
+                            <Send className="w-3.5 h-3.5" /> Hire Me
+                        </a>
+                    </div>
+                </div>
+            )}
+        </header>
     );
 }
