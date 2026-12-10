@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://imran-portfolio.vercel.app/sitemap.xml
+Sitemap: https://imranportfolio.vercel.app/sitemap.xml
